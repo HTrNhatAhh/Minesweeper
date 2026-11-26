@@ -2,24 +2,24 @@ namespace Minesweeper;
 
 public partial class Form1 : Form
 {
-    
-        private record Level (string Name, int Rows, int Cols, int Mines)
-        {
-                public override string ToString() => $"{Name} ({Cols} x{Rows}, {Mines} mines)";
-        }
-        private static readonly Level[] levels =
-        {
+
+    private record Level(string Name, int Rows, int Cols, int Mines)
+    {
+        public override string ToString() => $"{Name} ({Cols} x{Rows}, {Mines} mines)";
+    }
+    private static readonly Level[] levels =
+    {
             new("Beginner", 10, 10, 10),
             new("Intermediate", 16, 16, 40),
             new("Expert", 16, 30, 99)
         };
-        private const int HEADER_HEIGHT = 84;
-        private Level _level = levels[0];
-        private readonly MinesBoardUI _board = new MinesBoardUI();
-        private readonly Label _lblStatus = new Label();
-        private readonly Button _btnNew = new Button();
-        private readonly ComboBox _cmbLevel = new ComboBox();
-    
+    private const int HEADER_HEIGHT = 84;
+    private Level _level = levels[0];
+    private readonly MinesBoardUI _board = new MinesBoardUI();
+    private readonly Label _lblStatus = new Label();
+    private readonly Button _btnNew = new Button();
+    private readonly ComboBox _cmbLevel = new ComboBox();
+
 
     public Form1()
     {
@@ -65,11 +65,19 @@ public partial class Form1 : Form
 
         ResizeToBoard();
     }
-            private void ResizeToBoard()
-            {
+    private void ResizeToBoard()
+    {
         ClientSize = new Size(Math.Max(_board.Width + 20, _cmbLevel.Width + 30), _board.Height + HEADER_HEIGHT + 10);
         _btnNew.Location = new Point(ClientSize.Width - _btnNew.Width - 10, 10);
-        }
+        
+        CenterToScreen();
+    }
+    
+    private void CenterToScreen()
+    {
+        Rectangle area = Screen.FromControl(this).WorkingArea;
+        Location = new Point((area.Width - Width) / 2, (area.Height - Height) / 2);
+    }
 
     private void StartNewGame()
     {
@@ -79,11 +87,11 @@ public partial class Form1 : Form
     }
     private void UpdateStatus()
     {
-        if(_board.IsLost)
+        if (_board.IsLost)
         {
             _lblStatus.Text = "Game over! You hit a mine.";
         }
-        else if(_board.IsFinish)
+        else if (_board.IsFinish)
         {
             _lblStatus.Text = "You win!";
         }
