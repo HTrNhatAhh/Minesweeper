@@ -2,6 +2,7 @@ public class MinesBoard
 {
     private Cell[,] _cells = null!;
     private Random _rnd = new Random();
+    private bool _minesPlaced;
 
     public int Rows { get; private set; }
     public int Cols { get; private set; }
@@ -29,18 +30,30 @@ public class MinesBoard
         for (int r = 0; r < Rows; r++)
             for (int c = 0; c < Cols; c++)
                 _cells[r, c] = new Cell();
+    }
+    private void PlaceMines(int safeRow, int safeCol)
+    {
 
-        int count = 0;
-        while (count < MinesCount)
-        {
-            int index = _rnd.Next(CellsCount);
-            int r = index / Cols, c = index % Cols;
-            if (!_cells[r, c].IsMine)
+        var candidates = GetCandidates(safeRow, safeCol, excludeNeighbors: true);
+        if (candidates.Count < MinesCount)
+            candidates = GetCandidates(safeRow, safeCol, excludeNeighbors: false);
+            for (int i = 0; i < MinesCount; i++)
             {
+                int pick = _rnd.Next(candidates.Count);
+                var (r, c) = candidates[pick];
                 _cells[r, c].IsMine = true;
-                count++;
             }
+            _minesPlaced = true;
         }
+        private List<(int R, int C)> GetCandidates(int safeRow, int safeCol, bool excludeNeighbors)
+    {
+        int reach = excludeNeighbors ? 1 : 0;
+        var list = new List<(int, int)>();
+        for (int r = 0; r < Rows; r++)
+            for (int c = 0; c < Cols; c++)
+                if (Math.Abs(r - safeRow) > reach || Math.Abs(c - safeCol) > reach)
+                    list.Add((r, c));
+        return list;
     }
 
     private int CountAroundMines(int row, int col)
@@ -56,8 +69,10 @@ public class MinesBoard
     {
         Cell cell = _cells[row, col];
         if (cell.IsOpened || cell.IsFlag) return false;
+        if (!_minesPlaced) PlaceMines(row, col);
 
         cell.IsOpened = true;
+        cell.IsMarked = false;
         if (cell.IsMine) return true;
         OpenedCellsCount++;
 
@@ -73,5 +88,6 @@ public class MinesBoard
                     OpenCell(i, j);
         }
         return false;
+        
     }
 }
